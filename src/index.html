@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSS 响应式断点规范文档</title>
+  <style>
+    /* ============================================================
+       CSS Custom Properties & Base Reset
+       ============================================================ */
+    :root {
+      --bp-sm: 640px;
+      --bp-md: 768px;
+      --bp-lg: 1024px;
+      --color-xs: #ef4444;
+      --color-sm: #f97316;
+      --color-md: #3b82f6;
+      --color-lg: #22c55e;
+      --color-bg: #f8fafc;
+      --color-surface: #ffffff;
+      --color-text: #1e293b;
+      --color-text-secondary: #64748b;
+      --color-border: #e2e8f0;
+      --color-code-bg: #1e293b;
+      --color-code-text: #e2e8f0;
+      --radius: 8px;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+      --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07), 0 2px 4px rgba(0, 0, 0, 0.06);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Helvetica,
+        Arial, sans-serif;
+      line-height: 1.7;
+      color: var(--color-text);
+      background: var(--color-bg);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ============================================================
+       Layout
+       ============================================================ */
+    .page-header {
+      background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+      color: #fff;
+      padding: 48px 24px;
+      text-align: center;
+    }
+
+    .page-header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+    }
+
+    .page-header p {
+      font-size: 1.05rem;
+      opacity: 0.8;
+    }
+
+    .wrapper {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    section {
+      margin: 48px 0;
+    }
+
+    section > .wrapper > h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      padding-bottom: 10px;
+      border-bottom: 3px solid var(--color-md);
+      display: inline-block;
+    }
+
+    section > .wrapper > p.section-desc {
+      color: var(--color-text-secondary);
+      margin-bottom: 24px;
+      margin-top: 8px;
+    }
+
+    /* ============================================================
+       Breakpoint Indicator Bar (live demo)
+       ============================================================ */
+    .bp-indicator {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--color-code-bg);
+      color: #fff;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      font-size: 0.85rem;
+      font-family: "SF Mono", "Fira Code", "Cascadia Code", monospace;
+      box-shadow: var(--shadow-md);
+    }
+
+    .bp-indicator .bp-label {
+      padding: 4px 12px;
+      border-radius: 4px;
+      font-weight: 600;
+      opacity: 0.35;
+      transition: opacity 0.25s, transform 0.25s;
+    }
+
+    .bp-indicator .bp-label.active {
+      opacity: 1;
+      transform: scale(1.08);
+    }
+
+    .bp-indicator .bp-xs  { background: var(--color-xs); }
+    .bp-indicator .bp-sm  { background: var(--color-sm); }
+    .bp-indicator .bp-md  { background: var(--color-md); }
+    .bp-indicator .bp-lg  { background: var(--color-lg); }
+
+    .bp-indicator .bp-width {
+      color: #94a3b8;
+    }
+
+    /* ============================================================
+       Card Component
+       ============================================================ */
+    .card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h3 {
+      font-size: 1.1rem;
+      margin-bottom: 12px;
+    }
+
+    .card p, .card li {
+      color: var(--color-text-secondary);
+      font-size: 0.95rem;
+    }
+
+    .card ul {
+      padding-left: 20px;
+      margin-top: 8px;
+    }
+
+    .card ul li {
+      margin-bottom: 4px;
+    }
+
+    /* ============================================================
+       Breakpoint Spec Table
+       ============================================================ */
+    .bp-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--color-surface);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      margin-top: 16px;
+    }
+
+    .bp-table th,
+    .bp-table td {
+      padding: 14px 18px;
+      text-align: left;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .bp-table th {
+      background: var(--color-code-bg);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .bp-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .bp-table tbody tr:hover {
+      background: #f1f5f9;
+    }
+
+    .bp-table .bp-tag {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: #fff;
+    }
+
+    .bp-tag.xs { background: var(--color-xs); }
+    .bp-tag.sm { background: var(--color-sm); }
+    .bp-tag.md { background: var(--color-md); }
+    .bp-tag.lg { background: var(--color-lg); }
+
+    .bp-table code {
+      font-size: 0.88rem;
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 3px;
+      color: var(--color-md);
+    }
+
+    /* ============================================================
+       Code Block
+       ============================================================ */
+    .code-block {
+      background: var(--color-code-bg);
+      color: var(--color-code-text);
+      padding: 20px 24px;
+      border-radius: var(--radius);
+      overflow-x: auto;
+      font-family: "SF Mono", "Fira Code", "Cascadia Code", monospace;
+      font-size: 0.88rem;
+      line-height: 1.8;
+      margin: 16px 0;
+      box-shadow: var(--shadow);
+    }
+
+    .code-block .comment {
+      color: #64748b;
+    }
+
+    .code-block .keyword {
+      color: #c084fc;
+    }
+
+    .code-block .selector {
+      color: #67e8f9;
+    }
+
+    .code-block .property {
+      color: #fbbf24;
+    }
+
+    .code-block .value {
+      color: #86efac;
+    }
+
+    .code-block .bad {
+      color: #f87171;
+      text-decoration: line-through;
+      opacity: 0.7;
+    }
+
+    .code-block .good {
+      color: #4ade80;
+    }
+
+    .code-block .highlight {
+      background: rgba(251, 191, 36, 0.15);
+      display: block;
+      margin: 0 -24px;
+      padding: 0 24px;
+      border-left: 3px solid #fbbf24;
+    }
+
+    /* ============================================================
+       Demo Grid
+       ============================================================ */
+    .demo-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .demo-box {
+      background: linear-gradient(135deg, #3b82f6, #6366f1);
+      color: #fff;
+      padding: 20px;
+      border-radius: var(--radius);
+      text-align: center;
+      font-weight: 600;
+      font-size: 0.9rem;
+      min-height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .demo-box span::before {
+      content: "xs (1col)";
+    }
+
+    /* ============================================================
+       Alert / Warning Boxes
+       ============================================================ */
+    .alert {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      margin: 16px 0;
+      font-size: 0.93rem;
+      line-height: 1.6;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .alert-icon {
+      font-size: 1.3rem;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .alert-warning {
+      background: #fef3c7;
+      border: 1px solid #fbbf24;
+      color: #92400e;
+    }
+
+    .alert-danger {
+      background: #fee2e2;
+      border: 1px solid #f87171;
+      color: #991b1b;
+    }
+
+    .alert-info {
+      background: #dbeafe;
+      border: 1px solid #60a5fa;
+      color: #1e40af;
+    }
+
+    .alert code {
+      background: rgba(0, 0, 0, 0.08);
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-size: 0.85rem;
+    }
+
+    /* ============================================================
+       Two-Column Layout for Safari Section
+       ============================================================ */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      margin-top: 16px;
+    }
+
+    .compare-bad {
+      border-top: 4px solid var(--color-xs);
+    }
+
+    .compare-good {
+      border-top: 4px solid var(--color-lg);
+    }
+
+    /* ============================================================
+       Live Resize Demo
+       ============================================================ */
+    .resize-demo {
+      border: 2px dashed var(--color-border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-top: 16px;
+      text-align: center;
+    }
+
+    .resize-demo .current-bp {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .resize-demo .current-bp-label {
+      font-size: 0.9rem;
+      color: var(--color-text-secondary);
+    }
+
+    /* Show different content per breakpoint */
+    .bp-content { display: none; }
+    .bp-content.show-xs { display: block; }
+
+    /* ============================================================
+       Footer
+       ============================================================ */
+    .page-footer {
+      text-align: center;
+      padding: 32px 20px;
+      color: var(--color-text-secondary);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--color-border);
+      margin-top: 64px;
+    }
+
+    /* ============================================================
+       SM — ≥ 640px
+       ============================================================ */
+    @media screen and (min-width: 640px) {
+      .page-header h1 {
+        font-size: 2.5rem;
+      }
+
+      .demo-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+      }
+
+      .demo-box span::before {
+        content: "sm (2col)";
+      }
+
+      .two-col {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .bp-content.show-xs { display: none; }
+      .bp-content.show-sm { display: block; }
+    }
+
+    /* ============================================================
+       MD — ≥ 768px
+       ============================================================ */
+    @media screen and (min-width: 768px) {
+      .page-header {
+        padding: 64px 32px;
+      }
+
+      .page-header h1 {
+        font-size: 2.8rem;
+      }
+
+      .demo-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+      }
+
+      .demo-box span::before {
+        content: "md (3col)";
+      }
+
+      .bp-content.show-sm { display: none; }
+      .bp-content.show-md { display: block; }
+    }
+
+    /* ============================================================
+       LG — ≥ 1024px
+       ============================================================ */
+    @media screen and (min-width: 1024px) {
+      .page-header h1 {
+        font-size: 3rem;
+      }
+
+      .demo-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 28px;
+      }
+
+      .demo-box span::before {
+        content: "lg (4col)";
+      }
+
+      .bp-content.show-md { display: none; }
+      .bp-content.show-lg { display: block; }
+    }
+
+    /* ============================================================
+       Safari Fix: min-width: 0px (always use unit!)
+       ============================================================ */
+    @media screen and (min-width: 0px) {
+      body {
+        /* This rule guarantees base styles apply on all Safari versions */
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========== Sticky Breakpoint Indicator ========== -->
+  <div class="bp-indicator" aria-hidden="true">
+    <span class="bp-label bp-xs">xs</span>
+    <span class="bp-label bp-sm">sm</span>
+    <span class="bp-label bp-md">md</span>
+    <span class="bp-label bp-lg">lg</span>
+    <span class="bp-width" id="bpWidth"></span>
+  </div>
+
+  <!-- ========== Header ========== -->
+  <header class="page-header">
+    <h1>CSS 响应式断点规范</h1>
+    <p>sm · md · lg 三档断点 + 移动端优先基准，兼容 macOS Safari</p>
+  </header>
+
+  <!-- ========== § 1 断点总览 ========== -->
+  <section>
+    <div class="wrapper">
+      <h2>1 · 断点总览</h2>
+      <p class="section-desc">采用 Mobile-First 策略，以 <code>min-width</code> 向上递进。共四档（含基准档）。</p>
+
+      <table class="bp-table">
+        <thead>
+          <tr>
+            <th>档位</th>
+            <th>断点值</th>
+            <th>媒体查询</th>
+            <th>典型设备</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="bp-tag xs">xs</span></td>
+            <td><code>&lt; 640px</code></td>
+            <td>无需媒体查询（基准样式）</td>
+            <td>手机竖屏（iPhone SE / 小屏安卓）</td>
+          </tr>
+          <tr>
+            <td><span class="bp-tag sm">sm</span></td>
+            <td><code>≥ 640px</code></td>
+            <td><code>@media (min-width: 640px)</code></td>
+            <td>大屏手机 / 折叠屏展开</td>
+          </tr>
+          <tr>
+            <td><span class="bp-tag md">md</span></td>
+            <td><code>≥ 768px</code></td>
+            <td><code>@media (min-width: 768px)</code></td>
+            <td>平板（iPad mini / iPad 竖屏）</td>
+          </tr>
+          <tr>
+            <td><span class="bp-tag lg">lg</span></td>
+            <td><code>≥ 1024px</code></td>
+            <td><code>@media (min-width: 1024px)</code></td>
+            <td>桌面 / 笔记本 / iPad 横屏</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ========== § 2 基本写法 ========== -->
+  <section>
+    <div class="wrapper">
+      <h2>2 · 媒体查询基本写法</h2>
+      <p class="section-desc">Mobile-First 意味着默认样式服务于最小屏幕，通过 <code>min-width</code> 逐步增强。</p>
+
+      <div class="code-block"><span class="comment">/* ① 基准样式 — xs（无需媒体查询） */</span>
+<span class="selector">.container</span> {
+  <span class="property">width</span>: <span class="value">100%</span>;
+  <span class="property">padding</span>: <span class="value">0 16px</span>;
+}
+
+<span class="comment">/* ② sm — 大屏手机 ≥ 640px */</span>
+<span class="keyword">@media</span> screen <span class="keyword">and</span> (<span class="property">min-width</span>: <span class="value">640px</span>) {
+  <span class="selector">.container</span> {
+    <span class="property">max-width</span>: <span class="value">640px</span>;
+    <span class="property">margin</span>: <span class="value">0 auto</span>;
+  }
+}
+
+<span class="comment">/* ③ md — 平板 ≥ 768px */</span>
+<span class="keyword">@media</span> screen <span class="keyword">and</span> (<span class="property">min-width</span>: <span class="value">768px</span>) {
+  <span class="selector">.container</span> {
+    <span class="property">max-width</span>: <span class="value">768px</span>;
+  }
+}
+
+<span class="comment">/* ④ lg — 桌面 ≥ 1024px */</span>
+<span class="keyword">@media</span> screen <span class="keyword">and</span> (<span class="property">min-width</span>: <span class="value">1024px</span>) {
+  <span class="selector">.container</span> {
+    <span class="property">max-width</span>: <span class="value">1024px</span>;
+  }
+}</div>
+
+      <div class="alert alert-info">
+        <span class="alert-icon">💡</span>
+        <div>
+          <strong>书写顺序很重要：</strong>
+          因为 CSS 的层叠特性，<code>min-width</code> 查询必须按<b>从小到大</b>排列。
+          当视口为 1100px 时，xs、sm、md、lg 的样式全部生效，但 lg 中的同名属性会覆盖前面的值。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== § 3 实时演示 ========== -->
+  <section>
+    <div class="wrapper">
+      <h2>3 · 实时响应演示</h2>
+      <p class="section-desc">缩放浏览器窗口，观察下方网格列数和顶部断点指示器的变化。</p>
+
+      <!-- Live indicator demo -->
+      <div class="resize-demo">
+        <div class="current-bp">
+          <span class="bp-content show-xs" style="color: var(--color-xs);">XS</span>
+          <span class="bp-content show-sm" style="color: var(--color-sm);">SM</span>
+          <span class="bp-content show-md" style="color: var(--color-md);">MD</span>
+          <span class="bp-content show-lg" style="color: var(--color-lg);">LG</span>
+        </div>
+        <div class="current-bp-label">← 当前激活的断点档位 →</div>
+      </div>
+
+      <!-- Responsive grid demo -->
+      <div class="demo-grid">
+        <div class="demo-box"><span></span></div>
+        <div class="demo-box"><span></span></div>
+        <div class="demo-box"><span></span></div>
+        <div class="demo-box"><span></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== § 4 区间查询 ========== -->
+  <section>
+    <div class="wrapper">
+      <h2>4 · 区间查询（限定某一档）</h2>
+      <p class="section-desc">当你需要样式<b>仅在特定区间生效</b>（而非向上层叠），使用 <code>min-width + max-width</code> 组合。</p>
+
+      <div class="code-block"><span class="comment">/* SM-only：仅在 640px – 767px 之间生效 */</span>
+<span class="keyword">@media</span> screen <span class="keyword">and</span> (<span class="property">min-width</span>: <span class="value">640px</span>) <span class="keyword">and</span> (<span class="property">max-width</span>: <span class="value">767px</span>) {
+  <span class="selector">.element</span> { <span class="property">font-size</span>: <span class="value">1.1rem</span>; }
+}
+
+<span class="comment">/* MD-only：仅在 768px – 1023px 之间生效 */</span>
+<span class="keyword">@media</span> screen <span class="keyword">and</span> (<span class="property">min-width</span>: <span class="value">768px</span>) <span class="keyword">and</span> (<span class="property">max-width</span>: <span class="value">1023px</span>) {
+  <span class="selector">.element</span> { <span class="property">font-size</span>: <span class="value">1.25rem</span>; }
+}
+
+<span class="comment">/* LG+：1024px 及以上（最顶层，无需 max-width） */</span>
+<span class="keyword">@media</span> screen <span class="keyword">and</span> (<span class="property">min-width</span>: <span class="value">1024px</span>) {
+  <span class="selector">.element</span> { <span class="property">font-size</span>: <span class="value">1.5rem</span>; }
+}</div>
+
+      <div class="alert alert-warning">
+        <span class="alert-icon">⚠️</span>
+        <div>
+          <code>max-width</code> 值 = 下一档断点值 − 1px。
+          例如 sm 区间的上限是 <code>767px</code>（即 768 − 1），避免出现 1px 的"缝隙"。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== § 5 macOS Safari 兼容性 ========== -->
+  <section>
+    <div class="wrapper">
+      <h2>5 · macOS Safari 兼容写法</h2>
+      <p class="section-desc">macOS Safari（尤其 16.4 之前的版本）存在若干媒体查询兼容问题，需要特别注意。</p>
+
+      <!-- Issue 1: unitless zero -->
+      <div class="card" style="margin-bottom: 24px;">
+        <h3>🐛 问题一：<code>min-width: 0</code> 无单位零值被忽略</h3>
+        <p>Safari 在媒体查询中会忽略没有单位的 <code>0</code>，导致整个 <code>@media</code> 规则失效。</p>
+
+        <div class="two-col">
+          <div class="card compare-bad">
+            <h3>❌ 错误写法</h3>
+            <div class="code-block"><span class="bad">@media (min-width: 0) {
+  .el { display: block; }
+}</span></div>
+            <p>Safari &lt; 16.4 会直接忽略此规则。</p>
+          </div>
+          <div class="card compare-good">
+            <h3>✅ 正确写法</h3>
+            <div class="code-block"><span class="good">@media (min-width: 0px) {
+  .el { display: block; }
+}</span></div>
+            <p>始终带上 <code>px</code> 单位，全版本兼容。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Issue 2: range syntax -->
+      <div class="card" style="margin-bottom: 24px;">
+        <h3>🐛 问题二：现代区间语法不支持</h3>
+        <p>CSS Media Queries Level 4 引入了数学区间语法，但 Safari 16.4 之前不支持。</p>
+
+        <div class="two-col">
+          <div class="card compare-bad">
+            <h3>❌ 错误写法</h3>
+            <div class="code-block"><span class="bad">@media (640px &lt;= width &lt; 768px) {
+  .el { font-size: 1.1rem; }
+}</span></div>
+            <p>Safari &lt; 16.4 无法解析此语法。</p>
+          </div>
+          <div class="card compare-good">
+            <h3>✅ 正确写法</h3>
+            <div class="code-block"><span class="good">@media (min-width: 640px) and (max-width: 767px) {
+  .el { font-size: 1.1rem; }
+}</span></div>
+            <p>传统 <code>and</code> 组合写法，全浏览器兼容。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Issue 3: Retina / HiDPI -->
+      <div class="card" style="margin-bottom: 24px;">
+        <h3>🐛 问题三：高分屏（Retina）查询前缀</h3>
+        <p>Safari 使用 <code>-webkit-min-device-pixel-ratio</code> 前缀属性，而标准属性为 <code>min-resolution</code>。建议两者并列书写。</p>
+
+        <div class="code-block"><span class="comment">/* Retina 适配 — 同时覆盖 Safari 和标准浏览器 */</span>
+<span class="keyword">@media</span> (<span class="property">min-width</span>: <span class="value">640px</span>) <span class="keyword">and</span>
+       (<span class="property">-webkit-min-device-pixel-ratio</span>: <span class="value">2</span>),
+       (<span class="property">min-width</span>: <span class="value">640px</span>) <span class="keyword">and</span>
+       (<span class="property">min-resolution</span>: <span class="value">2dppx</span>) {
+  <span class="selector">.hero-bg</span> {
+    <span class="property">background-image</span>: <span class="value">url("hero@2x.jpg")</span>;
+  }
+}</div>
+      </div>
+
+      <!-- Summary table -->
+      <div class="card">
+        <h3>📋 Safari 兼容速查表</h3>
+        <table class="bp-table" style="margin-top: 12px;">
+          <thead>
+            <tr>
+              <th>场景</th>
+              <th>错误写法</th>
+              <th>正确写法</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>零值</td>
+              <td><code>min-width: 0</code></td>
+              <td><code>min-width: 0px</code></td>
+            </tr>
+            <tr>
+              <td>区间语法</td>
+              <td><code>(640px &lt;= width &lt; 768px)</code></td>
+              <td><code>(min-width: 640px) and (max-width: 767px)</code></td>
+            </tr>
+            <tr>
+              <td>高分屏</td>
+              <td>仅写 <code>min-resolution</code></td>
+              <td>同时写 <code>-webkit-min-device-pixel-ratio</code></td>
+            </tr>
+            <tr>
+              <td>CSS 变量</td>
+              <td><code>@media (min-width: var(--bp))</code></td>
+              <td>直接使用数值：<code>@media (min-width: 640px)</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== § 6 常见布局模式 ========== -->
+  <section>
+    <div class="wrapper">
+      <h2>6 · 常见布局模式参考</h2>
+      <p class="section-desc">以下是各断点下推荐的布局策略。</p>
+
+      <div class="card" style="margin-top: 16px;">
+        <table class="bp-table">
+          <thead>
+            <tr>
+              <th>布局模式</th>
+              <th>xs</th>
+              <th>sm</th>
+              <th>md</th>
+              <th>lg</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>栅格列数</strong></td>
+              <td>1 列</td>
+              <td>2 列</td>
+              <td>2–3 列</td>
+              <td>3–4 列</td>
+            </tr>
+            <tr>
+              <td><strong>导航</strong></td>
+              <td>汉堡菜单</td>
+              <td>汉堡 / 简化顶栏</td>
+              <td>完整顶栏</td>
+              <td>完整顶栏 + 二级菜单</td>
+            </tr>
+            <tr>
+              <td><strong>侧边栏</strong></td>
+              <td>隐藏</td>
+              <td>隐藏</td>
+              <td>折叠 / 可展开</td>
+              <td>常驻显示</td>
+            </tr>
+            <tr>
+              <td><strong>容器内边距</strong></td>
+              <td>16px</td>
+              <td>24px</td>
+              <td>32px</td>
+              <td>40px</td>
+            </tr>
+            <tr>
+              <td><strong>卡片间距</strong></td>
+              <td>16px</td>
+              <td>20px</td>
+              <td>24px</td>
+              <td>28–32px</td>
+            </tr>
+            <tr>
+              <td><strong>字号基准</strong></td>
+              <td>14px</td>
+              <td>15px</td>
+              <td>16px</td>
+              <td>16px</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== § 7 完整模板 ========== -->
+  <section>
+    <div class="wrapper">
+      <h2>7 · 可直接使用的完整模板</h2>
+      <p class="section-desc">复制以下 CSS 即可在项目中使用本断点规范。所有 Safari 兼容写法已内置。</p>
+
+      <div class="code-block"><span class="comment">/* =============================================
+   Responsive Breakpoint System
+   xs &lt; 640px &lt; sm &lt; 768px &lt; md &lt; 1024px &lt; lg
+   ============================================= */</span>
+
+<span class="comment">/* --- Base (xs, mobile-first) --- */</span>
+<span class="selector">.container</span>  { <span class="property">width</span>: <span class="value">100%</span>; <span class="property">padding</span>: <span class="value">0 16px</span>; <span class="property">margin</span>: <span class="value">0 auto</span>; }
+<span class="selector">.grid</span>       { <span class="property">display</span>: <span class="value">grid</span>; <span class="property">grid-template-columns</span>: <span class="value">1fr</span>; <span class="property">gap</span>: <span class="value">16px</span>; }
+<span class="selector">.sidebar</span>    { <span class="property">display</span>: <span class="value">none</span>; }
+
+<span class="comment">/* --- SM ≥ 640px --- */</span>
+<span class="keyword">@media</span> screen <span class="keyword">and</span> (<span class="property">min-width</span>: <span class="value">640px</span>) {
+  <span class="selector">.container</span>  { <span class="property">max-width</span>: <span class="value">640px</span>; <span class="property">padding</span>: <span class="value">0 24px</span>; }
+  <span class="selector">.grid</span>       { <span class="property">grid-template-columns</span>: <span class="value">repeat(2, 1fr)</span>; <span class="property">gap</span>: <span class="value">20px</span>; }
+}
+
+<span class="comment">/* --- MD ≥ 768px --- */</span>
+<span class="keyword">@media</span> screen <span class="keyword">and</span> (<span class="property">min-width</span>: <span class="value">768px</span>) {
+  <span class="selector">.container</span>  { <span class="property">max-width</span>: <span class="value">768px</span>; <span class="property">padding</span>: <span class="value">0 32px</span>; }
+  <span class="selector">.grid</span>       { <span class="property">grid-template-columns</span>: <span class="value">repeat(2, 1fr)</span>; <span class="property">gap</span>: <span class="value">24px</span>; }
+  <span class="selector">.sidebar</span>    { <span class="property">display</span>: <span class="value">block</span>; <span class="property">width</span>: <span class="value">220px</span>; }
+}
+
+<span class="comment">/* --- LG ≥ 1024px --- */</span>
+<span class="keyword">@media</span> screen <span class="keyword">and</span> (<span class="property">min-width</span>: <span class="value">1024px</span>) {
+  <span class="selector">.container</span>  { <span class="property">max-width</span>: <span class="value">1024px</span>; <span class="property">padding</span>: <span class="value">0 40px</span>; }
+  <span class="selector">.grid</span>       { <span class="property">grid-template-columns</span>: <span class="value">repeat(3, 1fr)</span>; <span class="property">gap</span>: <span class="value">32px</span>; }
+  <span class="selector">.sidebar</span>    { <span class="property">width</span>: <span class="value">280px</span>; }
+}
+
+<span class="comment">/* --- Safari safe: always use unit with zero --- */</span>
+<span class="keyword">@media</span> screen <span class="keyword">and</span> (<span class="property">min-width</span>: <span class="value">0px</span>) {
+  <span class="comment">/* base overrides that must work on all Safari versions */</span>
+}</div>
+    </div>
+  </section>
+
+  <!-- ========== Footer ========== -->
+  <footer class="page-footer">
+    <p>CSS Responsive Breakpoint Specification · sm 640px · md 768px · lg 1024px</p>
+  </footer>
+
+  <!-- ========== JS: Breakpoint Indicator ========== -->
+  <script>
+    (function () {
+      var labels = document.querySelectorAll('.bp-label');
+      var widthEl = document.getElementById('bpWidth');
+      var breakpoints = [
+        { el: labels[0], name: 'xs', min: 0 },
+        { el: labels[1], name: 'sm', min: 640 },
+        { el: labels[2], name: 'md', min: 768 },
+        { el: labels[3], name: 'lg', min: 1024 }
+      ];
+
+      function update() {
+        var w = window.innerWidth;
+        widthEl.textContent = w + 'px';
+
+        var active = 'xs';
+        for (var i = breakpoints.length - 1; i >= 0; i--) {
+          if (w >= breakpoints[i].min) {
+            active = breakpoints[i].name;
+            break;
+          }
+        }
+
+        breakpoints.forEach(function (bp) {
+          if (bp.name === active) {
+            bp.el.classList.add('active');
+          } else {
+            bp.el.classList.remove('active');
+          }
+        });
+      }
+
+      window.addEventListener('resize', update);
+      update();
+    })();
+  </script>
+</body>
+</html>
